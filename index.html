@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1e22">
+<title>潮线里 · 健康素养叙事游戏</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#08171a;color:#e9f3ef;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+  body{display:flex;align-items:center;justify-content:center}
+  #rotate{display:none;position:fixed;inset:0;z-index:99;background:#08171a;color:#bfe0d6;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:16px;letter-spacing:.1em}
+  #rotate i{display:block;width:52px;height:86px;border:2px solid #6fb3a3;border-radius:10px;position:relative;animation:rot 1.8s ease-in-out infinite}
+  @keyframes rot{0%,40%{transform:rotate(0)}70%,100%{transform:rotate(90deg)}}
+  @media (orientation:portrait){#rotate{display:flex} #app{display:none}}
+
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    background:radial-gradient(120% 90% at 15% 0%,#123a3b 0%,#0a2024 55%,#071518 100%)}
+  header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px 6px;overflow-x:auto;scrollbar-width:none}
+  header::-webkit-scrollbar{display:none}
+  .brand{font-size:13px;letter-spacing:.14em;color:#8fd0c0;white-space:nowrap;font-weight:600}
+  .brand small{color:#5d8b83;font-weight:400;margin-left:6px;letter-spacing:0}
+  .pill{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid #1f4a48;border-radius:999px;
+    background:rgba(20,54,54,.55);font-size:11px;color:#c9e6dd;white-space:nowrap}
+  .pill b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+  .bar{width:34px;height:4px;border-radius:3px;background:#12333a;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#3f9c86,#8ad6bf);width:50%}
+  .bar.warn i{background:linear-gradient(90deg,#c98a3a,#e6bd6f)}
+
+  main{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:4px 18px 14px}
+  section{display:none;width:100%;max-width:900px;min-height:0;flex-direction:column;gap:10px;animation:fade .25s ease}
+  section.on{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1{margin:0;font-size:clamp(22px,4.6vw,34px);letter-spacing:.16em;font-weight:700;
+      font-family:"Songti SC","Noto Serif SC",serif}
+  h2{margin:0;font-size:17px;font-weight:600;letter-spacing:.05em;color:#f3fbf8}
+  .kicker{font-size:11px;letter-spacing:.22em;color:#7dc0b0}
+  .lead{font-size:14px;line-height:1.75;color:#bddcd3;margin:0}
+  .tiny{font-size:11px;line-height:1.6;color:#6f9a92}
+
+  .cover{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 4px}
+  .rule{height:1px;background:linear-gradient(90deg,#3f9c86,transparent);width:62%;margin:2px 0}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{flex:0 0 auto;padding:11px 20px;border-radius:999px;border:1px solid #2c6a62;
+    background:linear-gradient(180deg,rgba(46,120,106,.55),rgba(24,70,66,.55));color:#eaf7f2;font-size:14px;letter-spacing:.08em}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;border-color:#27504d;color:#9ecfc2}
+  .btn.primary{background:linear-gradient(180deg,#3f9c86,#2b7263);border-color:#58b39a;color:#04140f;font-weight:700}
+
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;overflow:auto;padding-right:4px}
+  .grid::-webkit-scrollbar{width:4px}
+  .grid::-webkit-scrollbar-thumb{background:#22494a;border-radius:4px}
+  .field label{display:block;font-size:11px;letter-spacing:.14em;color:#7dc0b0;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:6px 11px;border-radius:9px;border:1px solid #234b48;background:rgba(18,48,50,.6);font-size:12px;color:#c5e2d9}
+  .chip.sel{border-color:#7fd3b8;background:rgba(60,150,128,.35);color:#fff;font-weight:600}
+  .chip small{display:block;font-size:10px;color:#7aa79d;font-weight:400;margin-top:1px}
+
+  .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+  .scene{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px;border-radius:16px;
+    border:1px solid #1d4543;background:linear-gradient(180deg,rgba(22,58,58,.72),rgba(9,28,30,.72))}
+  .scene::-webkit-scrollbar{width:4px}
+  .scene::-webkit-scrollbar-thumb{background:#22494a;border-radius:4px}
+  .scene p{font-size:14px;line-height:1.85;color:#cfe6de;margin:0 0 8px}
+  .scene p.res{color:#f0f8f5;border-left:2px solid #3f9c86;padding-left:10px}
+  .card{margin:8px 0 0;padding:9px 12px;border-radius:11px;border:1px dashed #35726a;background:rgba(20,60,56,.55)}
+  .card .no{font-size:10px;letter-spacing:.12em;color:#7fd3b8;display:block;margin-bottom:3px}
+  .card .tx{font-size:12.5px;line-height:1.7;color:#d9ecE4}
+
+  .choices{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+  .choice{width:100%;text-align:left;padding:10px 14px;border-radius:13px;border:1px solid #2a5d57;
+    background:linear-gradient(180deg,rgba(34,88,80,.62),rgba(14,42,42,.72));color:#eaf6f1;font-size:13.5px;line-height:1.4}
+  .choice small{display:block;font-size:11px;color:#8db8ae;margin-top:2px}
+  .choice:active{border-color:#7fd3b8}
+  .choice:disabled{opacity:.55}
+
+  .delta{display:inline-block;font-size:10.5px;color:#8fd0c0;margin-left:6px}
+  .badgegrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .badge{font-size:11px;padding:4px 9px;border-radius:8px;border:1px solid #2a5d57;color:#8fbdb2}
+  .badge.on{border-color:#7fd3b8;color:#eafaf4;background:rgba(60,150,128,.28)}
+  .endwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px}
+  .endtitle{font-size:22px;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:.08em;margin:0}
+  .stat{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+  .stat span{font-size:11px;color:#a7cdc3;border:1px solid #23504c;border-radius:8px;padding:3px 8px}
+</style>
+</head>
+<body>
+<div id="rotate"><i></i><div>请横屏使用</div></div>
+
+<div id="app">
+  <header id="hud" style="visibility:hidden">
+    <div class="brand">潮线里<small>v0.1.0</small></div>
+    <div class="pill">体力 <b id="mVit">0</b><span class="bar"><i id="bVit"></i></span></div>
+    <div class="pill">生计 <b id="mMoney">0</b></div>
+    <div class="pill">代谢风险 <b id="mRisk">0</b><span class="bar warn"><i id="bRisk"></i></span></div>
+    <div class="pill">活动 <b id="mAct">0</b></div>
+    <div class="pill">亲密 <b id="mInt">0</b></div>
+    <div class="pill">信任 <b id="mTru">0</b></div>
+    <div class="pill">尊重 <b id="mRes">0</b></div>
+    <div class="pill">裂痕 <b id="mRif">0</b></div>
+  </header>
+
+  <main>
+    <section id="scr-start" class="on">
+      <div class="cover">
+        <div class="kicker">健康素养主题 · 手机横屏 · 叙事模拟</div>
+        <h1>潮　线　里</h1>
+        <div class="rule"></div>
+        <p class="lead">风暴潮把你冲上这座被高架和防波堤圈住的旧街区。没有证件，没有落脚处，也没有一个人认识你。<br>
+          三十天里你要解决四件事：住哪儿、吃什么、靠什么活、谁肯信你。之后的很多年，你会在这里遇见一个人，把日子过成家。</p>
+        <p class="tiny">内容为健康科普，不替代医疗建议。知识条目引自《中国公民健康素养——基本知识与技能（2024年版）》。</p>
+        <div class="btnrow">
+          <button class="btn primary" id="btnStart">开始这一生</button>
+          <button class="btn ghost" id="btnHow">怎么玩</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="scr-create">
+      <div class="kicker">角色初始化</div>
+      <h2>先选定你自己</h2>
+      <p class="lead" id="sexLead"></p>
+      <div class="grid" id="createGrid"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="btnGo">进入潮线里</button>
+        <button class="btn ghost" id="btnBack">返回</button>
+      </div>
+    </section>
+
+    <section id="scr-story">
+      <div class="stage">
+        <div class="scene" id="scene">
+          <div class="kicker" id="chTag"></div>
+          <h2 id="evTitle"></h2>
+          <p id="evText"></p>
+          <div id="extra"></div>
+        </div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section id="scr-end">
+      <div class="endwrap" id="endWrap"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var S = null;
+  var step = 0;
+
+  var BG = [
+    {k:'商人之子', d:'钱多，体质弱', e:{money:18, vitality:-6}},
+    {k:'水手', d:'耐风浪，带旧伤', e:{vitality:10, act:1}},
+    {k:'士兵', d:'纪律与气力', e:{vitality:8, respect:4}},
+    {k:'医师之子', d:'懂卫生，体力差', e:{risk:-6, respect:4, vitality:-6}},
+    {k:'农民', d:'体格好，本钱少', e:{vitality:12, act:2, money:-8}},
+    {k:'手艺人', d:'均衡，适应快', e:{money:10, act:1, vitality:2}}
+  ];
+  var FAM = [
+    {k:'有代谢病家族史', d:'风险易感', e:{risk:6}},
+    {k:'有长寿家族史', d:'底子较好', e:{risk:-4}},
+    {k:'有早发慢病史', d:'起步偏弱', e:{risk:8, vitality:-6}},
+    {k:'有痛风或高血压倾向', d:'需早留意', e:{risk:5}},
+    {k:'无显著家族史', d:'缓冲较长', e:{}}
+  ];
+  var DIET = [
+    {k:'高脂高肉偏好', d:'无肉不欢', e:{risk:8}},
+    {k:'高盐腌制偏好', d:'口重', e:{risk:6}},
+    {k:'嗜甜', d:'离不开甜', e:{risk:6}},
+    {k:'均衡清淡', d:'不挑', e:{risk:-4}},
+    {k:'素食倾向', d:'少荤', e:{risk:-2, vitality:-2}}
+  ];
+  var TRAIN = [
+    {k:'久坐少动', d:'一天难走几步', e:{risk:6, vitality:-6, act:-1}},
+    {k:'日常轻活动', d:'走走停停', e:{}},
+    {k:'规律劳作', d:'天天出力', e:{risk:-2, vitality:4, act:2}},
+    {k:'高强度锻炼', d:'常练', e:{risk:-4, vitality:8, act:3}}
+  ];
+
+  var sel = {sex:'m', bg:0, fam:0, diet:0, train:0};
+
+  var EVENTS = [
+    {
+      ch:'第一章 · 潮线里 · 前三十天',
+      t:'靠岸',
+      x:'风暴潮退去，你被冲上潮线里的旧码头。行李只剩一个湿透的布包，没有证件，也没有一个人认识你。天色将晚，码头尽头的水泥台还留着白天的余温。',
+      c:[
+        {t:'在废弃的候船棚里将就一晚', d:'不花钱，夜风很硬', e:{vitality:-12}, r:'半夜被冻醒两次。天亮时你想通一件事：先找一份活干。'},
+        {t:'去敲旧渔户的门，用一夜力气换一顿饭和一张草席', d:'放下面子，换一个能说话的人', e:{vitality:-4, trust:6, respect:4}, r:'老渔户让你帮着收网，临睡递来一碗热汤。潮线里第一次有人喊出你的名字。'},
+        {t:'把最后一点钱换成两个馒头，睡在防波堤背风处', d:'先扛过今晚', e:{vitality:-6, money:-4, risk:2}, r:'馒头很干。你把这种干记了很多年。'}
+      ]
+    },
+    {
+      ch:'第一章 · 潮线里 · 前三十天',
+      t:'第一顿饭',
+      x:'第二天中午，你在码头边找吃的。三样东西摆在眼前，价钱差不了多少，可你后来才知道，这第一顿饭就把往后许多年的口味定了下来。',
+      c:[
+        {t:'两块钱一碗的糖水，加一勺糖，管饱', d:'最快，也最甜', e:{vitality:10, risk:10, money:-4}, r:'甜水下肚，人立刻有了力气。到了下午，你开始犯困，又想吃点甜的。', card:['31']},
+        {t:'赊一碗白粥，配一碟咸菜', d:'省钱，口重', e:{vitality:6, risk:6, money:-2}, r:'咸菜够味，你只吃了半碗粥。后来很长一段日子，你的口味都偏咸。', card:['27']},
+        {t:'帮渔档收网，换一条鲜鱼和一把青菜，在堤上生火烤着吃', d:'费力气，也费时间', e:{vitality:8, risk:-2, act:1, trust:2}, r:'鱼很鲜，青菜只放了一点盐，是这一周里唯一一顿不齁人的饭。', card:['25']}
+      ]
+    },
+    {
+      ch:'第一章 · 潮线里 · 前三十天',
+      t:'一份活计',
+      x:'第三周，潮线里有三种活计：码头扛货、摊上看摊、替潮线花园修花圃。选哪一份，会决定你每天走多少路、认识多少人。',
+      c:[
+        {t:'码头扛货', d:'挣得多，吃得多', e:{vitality:-8, money:14, act:2}, r:'一天下来要吃三碗饭。扛了半个月，腰比以前沉了些。'},
+        {t:'看摊记账', d:'轻省，也久坐', e:{money:10, respect:2}, r:'摊上大多是预包装的干货和糕点，你顺手学会了看配料表与营养成分表。', card:['54']},
+        {t:'替潮线花园修花圃', d:'钱少一点，路走得多', e:{money:8, act:3, vitality:4, trust:2}, r:'花圃就在潮线花园边上，管事的阿婆让你每天清早来。'}
+      ]
+    },
+    {
+      ch:'第一章 · 潮线里 · 前三十天',
+      t:'卫生院的门',
+      x:'镇卫生院在巷口摆了张桌子，免费测血压、量体重、记腰围。桌前没人排队。',
+      c:[
+        {t:'走过去，测一次，把数字记在本子上', d:'两分钟', e:{respect:3, vitality:2, risk:-4}, r:'护士教你看血压计的刻度，还教你怎么在家自己测。那几个数字第一次让你觉得身体是可以被读懂的。', card:['7','57']},
+        {t:'觉得麻烦，绕过去了', d:'以后再说', e:{risk:2}, r:'你绕过去了。那张桌子每个月初一都在。'}
+      ]
+    },
+    {
+      ch:'第一章 · 潮线里 · 前三十天',
+      t:'巷子里的灯',
+      x:'夜里收工，你沿堤岸往回走。潮线花园尽头亮着一盏灯，灯下有人正收拾一筐湿透的海草。那人抬头看了你一眼，没有躲。',
+      c:[
+        {t:'走过去，问需不需要帮忙', d:'还没开口，手已经伸出去了', e:{trust:4, respect:2, act:1}, r:'她递给你半筐海草，说了句你听不懂的话，意思大概是谢谢。'},
+        {t:'停一步，看一看，继续回候船棚', d:'先顾好自己', e:{trust:0}, r:'你走了。第二天清早，你会在浅滩那边再遇见她。'}
+      ]
+    },
+    {
+      ch:'第二章 · 潮线花园',
+      t:'浅滩上的人',
+      x:'雨季前的清晨，一个人抱着一块半沉的木筏被冲上浅滩，脚踝渗着血，身边散着几把海草和一只裂开的陶罐。远处还没有人。',
+      c:[
+        {t:'立刻跑下去，先扶上岸，再处理伤口', d:'先做再说', e:{trust:10, intimacy:6, respect:6}, r:'你扯下衣角替她压住伤口。她说了个名字，你听不太懂，但你记住了那个发音。', card:['61']},
+        {t:'站在堤上先看一会儿，确认没有危险再下去', d:'谨慎', e:{trust:3, respect:2}, r:'等你下去时，她已经自己爬上来了，正拧着衣角的水。'},
+        {t:'回棚里取来干布和半瓶水，放在她伸手够得着的地方', d:'给她留一点余地', e:{trust:6, respect:6}, r:'她看了你很久，才伸手去拿。'}
+      ]
+    },
+    {
+      ch:'第二章 · 潮线花园',
+      t:'学说话',
+      x:'语言成了最大的墙。你们各说各的，靠手势和物件猜。要一起过日子，得先有共同的话。',
+      c:[
+        {t:'先学她的词：海流、草药、潮线、忌讳', d:'她当老师', e:{respect:8, trust:4}, r:'她教你分辨几种能吃的海藻，还有一味退热的草。你把它们一株一株画在纸上。'},
+        {t:'先教她认字、记账、看天气', d:'你当老师', e:{respect:4, trust:6, intimacy:4}, r:'她学得很快，第一行写下的字是自己的名字。'},
+        {t:'一起做一本词册，谁想到就添一条', d:'互相做学生', e:{respect:10, intimacy:8, trust:6}, r:'词册越写越厚，最后连街坊都来借着抄。'}
+      ]
+    },
+    {
+      ch:'第二章 · 潮线花园',
+      t:'一张桌子',
+      x:'第一顿一起做的饭。灶上只有两样东西：你买的腌肉和米，她带来的青菜、海菜和几片晒干的药材。',
+      c:[
+        {t:'照你的做法：腌肉炒米，咸香下饭', d:'熟悉的味道', e:{risk:8, intimacy:2, respect:-2}, r:'饭很香，她吃了两口就放下筷子，去倒了半碗水。', card:['27']},
+        {t:'照她的做法：清汤、青菜、海菜，腌肉只切几片提味', d:'清淡', e:{risk:-4, intimacy:4, respect:4}, r:'汤很清，喝完之后那天夜里你睡得很沉。'},
+        {t:'两样各留一半，商量出第三种吃法，从此定下家里的菜', d:'谁都不勉强', e:{risk:-6, respect:8, intimacy:6, trust:4}, r:'后来这桌菜成了巷子里的规矩：荤有数，素有量，味道不靠盐撑。', card:['25']}
+      ]
+    },
+    {
+      ch:'第三章 · 一条巷子两个人',
+      t:'商行的价码',
+      x:'城里的商行派人来了。他们想收下潮线里的旧巷，改成观光码头。开价不低，条件是巷子里的铺面半年内清空。',
+      c:[
+        {t:'不卖。守着旧巷，守住这些人', d:'日子紧一点', e:{respect:6, trust:8, intimacy:4, money:-8}, r:'你回绝了。夜里她把你那件补了三次的旧衣摆到灯下，说，这条路难走。'},
+        {t:'卖了。拿这笔钱搬进花园街区，换个活法', d:'钱到手，人心散', e:{money:26, rift:10, respect:-4, trust:-4}, r:'钱到账那天，巷口的老渔户没有跟你打招呼。'},
+        {t:'先问清楚条款，再把街坊叫到堤上一起商量', d:'慢，但站得住', e:{respect:10, trust:6, intimacy:4, money:4}, r:'会开了三个晚上。最后商行让了一步，巷子留了下来。'}
+      ]
+    },
+    {
+      ch:'第三章 · 一条巷子两个人',
+      t:'偏方与医嘱',
+      x:'你连着几天低烧，膝盖也隐隐作痛。街坊说喝某种草药汤能顶过去，卫生院的大夫让你先量体温、验个血，查清楚再用药。',
+      c:[
+        {t:'信街坊的偏方，抓一包草药熬着喝', d:'便宜，快', e:{risk:6, respect:-2, trust:2}, r:'喝了两天，烧退了又起。你后来才承认，那两天只是把事往后拖了。', card:['53']},
+        {t:'按大夫说的先检查，查清楚再用', d:'花点钱', e:{risk:-6, money:-8, respect:4}, r:'检查结果出来，大夫说该注意的都写在单子上。你把单子压在桌玻璃下面。', card:['16']},
+        {t:'先量体温、做检查，再问她认得的草药能不能配合着用', d:'两样都不丢', e:{risk:-8, respect:8, intimacy:6, money:-6}, r:'她把草药一味一味指给大夫看。那天以后，卫生院的人也开始来问她。', card:['53']}
+      ]
+    },
+    {
+      ch:'第三章 · 一条巷子两个人',
+      t:'递过来的烟',
+      x:'商行的人在码头上递烟，一支接一支。这一支接不接，看着是小事。',
+      c:[
+        {t:'接了。应酬哪有不抽的', d:'从此多一个习惯', e:{smoke:true, risk:6, trust:2}, r:'第一口呛得你咳。后来你在等人、等潮、等消息的时候，开始想它。', card:['33']},
+        {t:'推回去，说我不抽', d:'一句就够了', e:{respect:4}, r:'对方笑了笑，把烟盒收了回去。', card:['33']},
+        {t:'推回去，还顺口劝了一句', d:'多嘴', e:{respect:6, intimacy:2, trust:-2}, r:'你被笑了一路。回家说起这事，她说，笑的人多，改的人少。', card:['34']}
+      ]
+    },
+    {
+      ch:'第四章 · 成家与健康转折',
+      t:'婚礼',
+      x:'两个人过日子，总得有个说法。潮线里办喜事讲究两套：你老家的红纸与酒席，她那边的潮水与歌。',
+      c:[
+        {t:'照老家的规矩办，红纸喜宴', d:'办给自己人看', e:{intimacy:6, respect:-4, trust:2, money:-8}, r:'酒席摆了四桌，她的歌一句没唱。散席后她一个人在堤上站了很久。'},
+        {t:'照她那边的规矩办，潮汐与歌', d:'办给潮水听', e:{intimacy:6, respect:6, trust:4, money:-6}, r:'天没亮就下了海堤，她唱完一段，把一枚旧贝壳扣在你手心里。'},
+        {t:'两套都办：先在海堤上听完她的歌，再回巷里摆两桌', d:'费钱，也费力', e:{intimacy:10, respect:10, trust:6, money:-14}, r:'歌在潮声里唱完，酒在巷子里喝完。那天以后，堂屋正墙上多了一张照片。'}
+      ]
+    },
+    {
+      ch:'第四章 · 成家与健康转折',
+      t:'体检单',
+      x:'四十岁那年，卫生院组织体检。单子上有几行字被划了圈：腰围、血压、血糖。大夫说，先别急着吃药，把吃和动改一改，三个月后再复查。',
+      c:[
+        {t:'认真改：少盐少油少糖，每天走路，三个月后复查', d:'慢功夫', e:{risk:-14, act:3, vitality:6, respect:2, money:-4}, r:'三个月后复查，几个圈里的数字都往回走了。大夫在单子上写了两个字：接着。', card:['25','27','32','41']},
+        {t:'把单子收进抽屉，觉得人没不舒服就没事', d:'眼不见为净', e:{risk:12, vitality:-4}, r:'单子在抽屉里躺了三年。再拿出来时，圈的圈比上次多。'},
+        {t:'既然开了药，就只吃药，照样应酬、照样久坐', d:'交给药片', e:{risk:6, money:-8, vitality:-4}, r:'药按时吃了，饭局也一次没少。数字降了一点，人还是沉。', card:['16']}
+      ]
+    },
+    {
+      ch:'第四章 · 成家与健康转折',
+      t:'海堤上的三分钟',
+      x:'海堤上，一个孩子被糖块呛住，脸涨得发紫；旁边一位老人摔了一跤，手背擦破，正渗着血。周围的人都在看。',
+      c:[
+        {t:'先把孩子扶起，用腹部冲击法，同时让旁边的人拨打120', d:'先做最要紧的', e:{respect:10, trust:8, vitality:-2, act:1}, r:'第三下，糖块出来了，孩子哭出了声。救护车到的时候，老人手上的血也压住了。', card:['62','58']},
+        {t:'拍背、喂水，等救护车来', d:'好意，未必对', e:{respect:-4, trust:-2, risk:2}, r:'水让呛得更厉害。幸好有人抢过孩子，从背后抱住了他。', card:['62']},
+        {t:'先去扶老人，替她止血包扎，再回身处理孩子', d:'分得清先后', e:{respect:8, trust:6, act:1}, r:'你压住老人的伤口，让旁边去叫孩子家长。等回过身，已经有人抢先抱住了孩子。', card:['61','62']}
+      ]
+    },
+    {
+      ch:'第四章 · 成家与健康转折',
+      t:'一年的路',
+      x:'大夫说，最难得的不是一次运动，是一年、十年的持续。往后的日子怎么安排，该你自己定。',
+      c:[
+        {t:'每周走够有氧，再补两三次力量训练', d:'费点时间', e:{act:4, risk:-8, vitality:8}, r:'堤上的路你走熟了，哪块石板松、哪段风大，都记得。力量训练是从两只水桶开始的。', card:['32']},
+        {t:'只走路，不做力量', d:'轻省', e:{act:2, risk:-3, vitality:4}, r:'路走得勤，胳膊还是没劲。提两袋米上三楼，要歇一次。'},
+        {t:'忙起来就顾不上，想起来才走一次', d:'随缘', e:{act:-1, risk:6}, r:'一年过去，堤上的路你只走了十几次。'}
+      ]
+    }
+  ];
+
+  var CARDS = {
+    '1':'健康不仅仅是没有疾病或虚弱，而是身体、心理和社会适应的良好状态。预防是促进健康最有效、最经济的手段。',
+    '7':'定期进行健康体检。',
+    '16':'关注血压变化，控制高血压危险因素，高血压患者要做好自我健康管理。',
+    '25':'体重关联多种疾病，要吃动平衡，保持健康体重，避免超重与肥胖。',
+    '27':'膳食要清淡，要少盐、少油、少糖，食用合格碘盐。',
+    '31':'注意饮水卫生，每天足量饮水，不喝或少喝含糖饮料。',
+    '32':'科学健身，贵在坚持。健康成年人每周应进行150～300分钟中等强度或75～150分钟高强度有氧运动，每周应进行2～3次抗阻训练。',
+    '33':'不吸烟（含电子烟），吸烟和二手烟暴露会导致多种疾病。电子烟含有多种有害物质，会对健康产生危害。',
+    '34':'烟草依赖是一种慢性成瘾性疾病。戒烟越早越好。任何年龄戒烟均可获益，戒烟时可寻求专业戒烟服务。',
+    '41':'保护口腔健康，早晚刷牙，饭后漱口。',
+    '53':'关注健康信息，能够正确获取、理解、甄别、应用健康信息。',
+    '54':'会阅读食品标签，合理选择预包装食品。',
+    '57':'会测量脉搏、体重、体温和血压。',
+    '58':'需要紧急医疗救助时，会拨打120急救电话。',
+    '61':'发生创伤出血时，会进行止血、包扎；对怀疑骨折的伤员不要随意搬动。',
+    '62':'会处理烧烫伤，会用腹部冲击法排出气道异物。'
+  };
+
+  function id(x){ return document.getElementById(x); }
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+  function apply(e){
+    if(!e) return;
+    for(var k in e){
+      if(k === 'smoke'){ S.smoke = true; continue; }
+      if(S[k] === undefined) continue;
+      S[k] = S[k] + e[k];
+    }
+    ['vitality','money','risk','act','intimacy','trust','respect','rift'].forEach(function(k){
+      if(k === 'act'){ S[k] = Math.max(0, S[k]); return; }
+      S[k] = clamp(S[k]);
+    });
+  }
+
+  function renderHUD(){
+    id('hud').style.visibility = 'visible';
+    id('mVit').textContent = S.vitality;
+    id('bVit').style.width = S.vitality + '%';
+    id('mMoney').textContent = S.money;
+    id('mRisk').textContent = S.risk;
+    id('bRisk').style.width = S.risk + '%';
+    id('mAct').textContent = S.act;
+    id('mInt').textContent = S.intimacy;
+    id('mTru').textContent = S.trust;
+    id('mRes').textContent = S.respect;
+    id('mRif').textContent = S.rift;
+  }
+
+  function show(idName){
+    ['scr-start','scr-create','scr-story','scr-end'].forEach(function(n){
+      id(n).classList.toggle('on', n === idName);
+    });
+  }
+
+  function buildCreate(){
+    var g = id('createGrid');
+    g.innerHTML = '';
+    function addField(label, list, key, isSex){
+      var wrap = document.createElement('div');
+      wrap.className = 'field';
+      var lb = document.createElement('label');
+      lb.textContent = label;
+      wrap.appendChild(lb);
+      var box = document.createElement('div');
+      box.className = 'chips';
+      if(isSex){
+        var opts = [
+          {k:'男 · 程岸', d:'海岸线的一端', v:'m'},
+          {k:'女 · 程澜', d:'潮汐线的一端', v:'f'}
+        ];
+        opts.forEach(function(o){
+          var b = document.createElement('button');
+          b.className = 'chip' + (sel.sex === o.v ? ' sel' : '');
+          b.innerHTML = o.k + '<small>' + o.d + '</small>';
+          b.onclick = function(){ sel.sex = o.v; updateSexLead(); buildCreate(); };
+          box.appendChild(b);
+        });
+      }else{
+        list.forEach(function(o, i){
+          var b = document.createElement('button');
+          b.className = 'chip' + (sel[key] === i ? ' sel' : '');
+          b.innerHTML = o.k + '<small>' + o.d + '</small>';
+          b.onclick = function(){ sel[key] = i; buildCreate(); };
+          box.appendChild(b);
+        });
+      }
+      wrap.appendChild(box);
+      g.appendChild(wrap);
+    }
+    addField('你的性别', null, 'sex', true);
+    addField('出生背景', BG, 'bg');
+    addField('家族史', FAM, 'fam');
+    addField('饮食习惯', DIET, 'diet');
+    addField('运动习惯', TRAIN, 'train');
+    updateSexLead();
+  }
+
+  function updateSexLead(){
+    if(sel.sex === 'm'){
+      id('sexLead').textContent = '你叫程岸，男。与你相遇的本地女子叫潮音，本族名珂娅。你们一个懂城，一个懂海。';
+    }else{
+      id('sexLead').textContent = '你叫程澜，女。与你相遇的本地男子叫潮声，本族名珂岩。你们一个懂城，一个懂海。';
+    }
+  }
+
+  function initState(){
+    S = {
+      sex: sel.sex,
+      player: sel.sex === 'm' ? '程岸' : '程澜',
+      partner: sel.sex === 'm' ? '潮音' : '潮声',
+      vitality: 66, money: 18, risk: 16, act: 1,
+      intimacy: 20, trust: 20, respect: 20, rift: 8,
+      smoke: false, badges: {}, ending: null
+    };
+    apply(BG[sel.bg].e);
+    apply(FAM[sel.fam].e);
+    apply(DIET[sel.diet].e);
+    apply(TRAIN[sel.train].e);
+  }
+
+  function renderStep(){
+    var ev = EVENTS[step];
+    id('chTag').textContent = ev.ch + '　' + (step + 1) + ' / ' + EVENTS.length;
+    id('evTitle').textContent = ev.t;
+    id('evText').textContent = ev.x;
+    id('extra').innerHTML = '';
+    var box = id('choices');
+    box.innerHTML = '';
+    id('scene').scrollTop = 0;
+
+    ev.c.forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'choice';
+      b.innerHTML = c.t + '<small>' + (c.d || '') + '</small>';
+      b.onclick = function(){ choose(i); };
+      box.appendChild(b);
+    });
+    renderHUD();
+  }
+
+  function choose(i){
+    var ev = EVENTS[step];
+    var c = ev.c[i];
+    apply(c.e);
+
+    var cardHtml = '';
+    if(c.card && c.card.length){
+      c.card.forEach(function(no){
+        if(!S.badges[no]) S.badges[no] = true;
+        cardHtml += '<div class="card"><span class="no">健康素养 · 第' + no + '条</span><span class="tx">' + CARDS[no] + '</span></div>';
+      });
+    }
+
+    var deltaText = '';
+    if(c.e){
+      var parts = [];
+      var map = {vitality:'体力', money:'生计', risk:'风险', act:'活动', intimacy:'亲密', trust:'信任', respect:'尊重', rift:'裂痕'};
+      for(var k in c.e){
+        if(k === 'smoke'){ parts.push('从此多一个习惯'); continue; }
+        if(!map[k]) continue;
+        var v = c.e[k];
+        parts.push(map[k] + (v > 0 ? '↑' : '↓') + Math.abs(v));
+      }
+      if(parts.length) deltaText = '　' + parts.join('　');
+    }
+
+    id('extra').innerHTML = '<p class="res">' + c.r + '</p>' + cardHtml + '<p class="tiny">' + deltaText + '</p>';
+    id('scene').scrollTop = 0;
+    renderHUD();
+
+    var box = id('choices');
+    box.innerHTML = '';
+    var next = document.createElement('button');
+    next.className = 'btn primary';
+    next.style.alignSelf = 'flex-end';
+    next.textContent = (step + 1 < EVENTS.length) ? '继续' : '走到最后';
+    next.onclick = function(){
+      step++;
+      if(step >= EVENTS.length){ finish(); } else { renderStep(); }
+    };
+    box.appendChild(next);
+  }
+
+  function pickEnding(){
+    var health, relation;
+    if(S.risk <= 30 && S.act >= 7) health = 'good';
+    else if(S.risk >= 55 || S.vitality <= 32) health = 'poor';
+    else health = 'mid';
+
+    if(S.rift >= 45) relation = 'apart';
+    else if(S.respect <= 38) relation = 'duty';
+    else if(S.intimacy >= 62 && S.trust >= 58) relation = 'bond';
+    else relation = 'steady';
+
+    return {health: health, relation: relation};
+  }
+
+  var ENDINGS = {
+    'bond-good': {
+      title:'潮汐共岸',
+      sub:'你们把一条巷子过成了一个家，把一张饭桌过成了两个人的规矩。',
+      body:[
+        '晚年的清早你还能自己走上堤岸，把手搭在栏杆上看潮水退下去。她把一碗温水放在窗台上，喊着你的名字让你慢一点。',
+        '潮线里的巷子留了下来，花园修得更宽，卫生院那张测血压的桌子还在巷口。你们定下的吃法、走的路、每年一次的体检，后来成了这一带很多户人家照做的事。'
+      ]
+    },
+    'bond-mid': {
+      title:'白头',
+      sub:'日子平顺，没有波澜，像堤上每天准时退下去的潮。',
+      body:[
+        '你们没有大富，也没有大病。晨起烧水，午后晒网，傍晚绕巷子走两圈。',
+        '体检单上仍有几个圈，但你按时复查，也肯走那几段路。人这一生，平安本身就是一种成就。'
+      ]
+    },
+    'bond-poor': {
+      title:'带病延年',
+      sub:'有些账，终究还是在中年之后来收了。',
+      body:[
+        '四十岁那张被划了圈的单子，你认真地改了，也认真地改迟了一点。往后的日子多半在药盒、复查单和限盐的勺子里慢慢过。',
+        '她始终守在旁边，把药按顿分好，催你走完那段路。你没有活成最健康的那种人，却活成了被好好照顾的人。'
+      ]
+    },
+    'steady-good': {
+      title:'相敬如宾',
+      sub:'两个人都懂得体面，只是有些话一直没有说出口。',
+      body:[
+        '你们的日子像潮线，界线分明，各自守着各自的分寸。身体健康，家也整齐，老来回想起来，却总觉得少了几次说得彻底的话。',
+        '身体上的账你算得清楚，感情上的账却一直挂着。好在人不算孤单，抬头总有个熟人。'
+      ]
+    },
+    'steady-mid': {
+      title:'终身伙伴',
+      sub:'不算圆满，也不算失败，只是把日子过下来了。',
+      body:[
+        '你们彼此尊重，也彼此让步。分歧有过，后来都被一日三餐抹平。',
+        '晚年你坐在巷口晒太阳，看着熟悉的人来来往往，心里清楚，能一起走到这一步，已经不容易。'
+      ]
+    },
+    'steady-poor': {
+      title:'潮落',
+      sub:'该改的都还来得及，只是你没有都改。',
+      body:[
+        '腰围和血压在中年之后一路往上，你还是习惯说，没不舒服就没事。真要动身改的时候，步子已经慢了。',
+        '她把你搀到堤上，走几步歇一歇。你看着潮水退到最低的那条线，忽然想起四十岁那年抽屉里的那张单子。'
+      ]
+    },
+    'duty-good': {
+      title:'同床异梦',
+      sub:'家还在，差的是尊重。',
+      body:[
+        '你们谁都没有错得很明显，只是很多事一直是一个人说了算。日子照样过，饭吃在一条桌上，话少了一半。',
+        '身体还算好，人却有点闷。晚年你常常独自坐在堤上，听潮，也听旁边巷子里别人家的笑声。'
+      ]
+    },
+    'duty-mid': {
+      title:'责任之伴',
+      sub:'把家撑住了，把话咽下去了。',
+      body:[
+        '「共商」这两个字，说过，很少做到。她后来不再争，你后来也不再多问。',
+        '孩子长大离开潮线里，屋子里安静下来。你们靠责任把这一段路走完，走过也算走到了。'
+      ]
+    },
+    'duty-poor': {
+      title:'孤岸',
+      sub:'人还在，话已经没有了。',
+      body:[
+        '那些该商量的决定你一个人做了，那些该在意的身体指标你一个人忽略了。两件事叠在一起，最后是各过各的。',
+        '晚年你常常一个人去卫生院那条巷子测血压，护士还记得你，问你家里那位怎么没来。你说，她忙。'
+      ]
+    },
+    'apart': {
+      title:'分岸而居',
+      sub:'同一座城，两条岸线。',
+      body:[
+        '争执从一件小事开始，堆到某一天终于没有回头路。你们把东西分开，把铺面也分开，在潮线里的两头各过各的。',
+        '潮水涨落照旧，巷口的灯照旧。只是每年初一测血压的那张桌子前，你们没有碰见过。'
+      ]
+    }
+  };
+
+  function endingKey(){
+    var r = pickEnding();
+    if(r.relation === 'apart') return 'apart';
+    var key = r.relation + '-' + r.health;
+    if(!ENDINGS[key]) key = r.relation + '-mid';
+    return key;
+  }
+
+  function finish(){
+    if(S.smoke) S.risk = clamp(S.risk + 6);
+    var key = endingKey();
+    var e = ENDINGS[key];
+    var r = pickEnding();
+
+    var badgeTotal = 0, badgeOn = 0;
+    var badgeHtml = '';
+    Object.keys(CARDS).forEach(function(no){
+      badgeTotal++;
+      var on = !!S.badges[no];
+      if(on) badgeOn++;
+      badgeHtml += '<span class="badge' + (on ? ' on' : '') + '">第' + no + '条</span>';
+    });
+
+    var healthText = r.health === 'good' ? '健康寿命较长' : (r.health === 'poor' ? '带病余年' : '健康居中');
+
+    var html = '';
+    html += '<div class="kicker">结局　' + e.title + '</div>';
+    html += '<h2 class="endtitle">' + e.title + '</h2>';
+    html += '<p class="lead">' + e.sub + '</p>';
+    html += '<div class="stat"><span>' + S.player + '（' + (S.sex === 'm' ? '男' : '女') + '）</span><span>伴侣 ' + S.partner + '</span><span>' + healthText + '</span><span>代谢风险 ' + S.risk + '</span><span>活动 ' + S.act + '</span><span>亲密 ' + S.intimacy + '</span><span>信任 ' + S.trust + '</span><span>尊重 ' + S.respect + '</span><span>裂痕 ' + S.rift + '</span></div>';
+    e.body.forEach(function(p){ html += '<p class="lead">' + p + '</p>'; });
+    html += '<p class="lead">健康素养图鉴：' + badgeOn + ' / ' + badgeTotal + '</p>';
+    html += '<div class="badgegrid">' + badgeHtml + '</div>';
+    html += '<p class="tiny">本作内容为健康科普，不替代医疗建议。条目文字引自《中国公民健康素养——基本知识与技能（2024年版）》（国卫办宣传函〔2024〕191号）。健康机制为叙事化表达，不涉及具体诊断阈值。</p>';
+    html += '<div class="btnrow"><button class="btn primary" id="btnAgain">再活一次</button><button class="btn ghost" id="btnHome">回到开头</button></div>';
+
+    id('endWrap').innerHTML = html;
+    show('scr-end');
+
+    id('btnAgain').onclick = function(){ step = 0; startRun(); };
+    id('btnHome').onclick = function(){
+      id('hud').style.visibility = 'hidden';
+      show('scr-start');
+    };
+  }
+
+  function startRun(){
+    initState();
+    show('scr-story');
+    renderStep();
+  }
+
+  id('btnStart').onclick = function(){
+    sel = {sex:'m', bg:0, fam:0, diet:0, train:0};
+    buildCreate();
+    show('scr-create');
+  };
+  id('btnHow').onclick = function(){
+    alert('选好性别、出生背景、家族史、饮食习惯与运动习惯后开始。\n每幕有 2 至 3 个选择，会影响体力、生计、代谢风险、活动量与两个人的关系。\n走完十五幕后结算结局与「健康素养图鉴」。');
+  };
+  id('btnBack').onclick = function(){ show('scr-start'); };
+  id('btnGo').onclick = function(){ step = 0; startRun(); };
+
+  buildCreate();
+})();
+</script>
+</body>
+</html>
